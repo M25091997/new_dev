@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BringMart Delivery Boy API Documentation - Order Notification System</title>
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui.css" />
+    <style>
+        html {
+            box-sizing: border-box;
+            overflow: -moz-scrollbars-vertical;
+            overflow-y: scroll;
+        }
+        *, *:before, *:after {
+            box-sizing: inherit;
+        }
+        body {
+            margin:0;
+            background: #fafafa;
+        }
+    </style>
+</head>
+<body>
+    <div id="swagger-ui"></div>
+    <script src="https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-bundle.js"></script>
+    <script src="https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-standalone-preset.js"></script>
+    <script>
+        window.onload = function() {
+            // Swagger UI configuration
+            const ui = SwaggerUIBundle({
+                url: '/api-docs/api-docs.json',
+                dom_id: '#swagger-ui',
+                deepLinking: true,
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIStandalonePreset
+                ],
+                plugins: [
+                    SwaggerUIBundle.plugins.DownloadUrl
+                ],
+                layout: "StandaloneLayout",
+                tryItOutEnabled: true,
+                requestInterceptor: function(request) {
+                    // Add Bearer token if available
+                    const token = localStorage.getItem('api_token');
+                    if (token) {
+                        request.headers.Authorization = 'Bearer ' + token;
+                    }
+                    return request;
+                }
+            });
+
+            // Add login form and token input
+            const loginForm = document.createElement('div');
+            loginForm.innerHTML = `
+                <div style="background: #e8f4fd; padding: 15px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #bee5eb;">
+                    <h3 style="margin: 0 0 10px 0; color: #0c5460;">🚀 Delivery Boy Login</h3>
+                    <div style="margin-bottom: 10px;">
+                        <label for="login-mobile" style="font-weight: bold; margin-right: 10px;">Mobile Number:</label>
+                        <input type="text" id="login-mobile" placeholder="9876543210" style="padding: 5px; margin-right: 10px; width: 150px;">
+                        <button onclick="performLogin()" style="padding: 5px 15px; background: #28a745; color: white; border: none; border-radius: 3px; cursor: pointer;">Login</button>
+                        <div style="font-size: 12px; color: #666; margin-top: 5px;">📱 Login with mobile number only (no password required)</div>
+                    </div>
+                </div>
+                <div style="background: #f0f0f0; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+                    <label for="token-input" style="font-weight: bold;">API Token:</label>
+                    <input type="text" id="token-input" placeholder="Token will be auto-filled after login" style="width: 300px; padding: 5px; margin-left: 10px;">
+                    <button onclick="setToken()" style="padding: 5px 10px; margin-left: 10px;">Set Token</button>
+                    <button onclick="clearToken()" style="padding: 5px 10px; margin-left: 5px;">Clear Token</button>
+                </div>
+            `;
+            document.body.insertBefore(loginForm, document.getElementById('swagger-ui'));
+
+            // Load token after Swagger UI is initialized
+            setTimeout(function() {
+                const savedToken = localStorage.getItem('api_token');
+                if (savedToken) {
+                    document.getElementById('token-input').value = savedToken;
+                    console.log('Token loaded after UI init:', savedToken);
+                    
+                    // Set token in Swagger UI authorization
+                    if (window.ui && window.ui.authActions) {
+                        window.ui.authActions.authorize({
+                            bearerAuth: {
+                                name: 'bearerAuth',
+                                schema: {
+                                    type: 'http',
+                                    scheme: 'bearer',
+                                    bearerFormat: 'JWT'
+                                },
+                                value: savedToken
+                            }
+                        });
+                        console.log('Token set in Swagger UI');
+                    }
+                }
+            }, 1000);
+
+            window.setToken = function() {
+                const token = document.getElementById('token-input').value;
+                localStorage.setItem('api_token', token);
+                
+                // Update Swagger UI authorization
+                if (window.ui && window.ui.authActions) {
+                    window.ui.authActions.authorize({
+                        bearerAuth: {
+                            name: 'bearerAuth',
+                            schema: {
+                                type: 'http',
+                                scheme: 'bearer',
+                                bearerFormat: 'JWT'
+                            },
+                            value: token
+                        }
+                    });
+                }
+                
+                alert('Token set successfully!');
+            };
+
+            window.clearToken = function() {
+                localStorage.removeItem('api_token');
+                document.getElementById('token-input').value = '';
+                
+                // Clear Swagger UI authorization
+                if (window.ui && window.ui.authActions) {
+                    window.ui.authActions.logout(['bearerAuth']);
+                }
+                
+                alert('Token cleared!');
+            };
+
+            // Auto-login functionality
+            window.performLogin = function() {
+                const mobile = document.getElementById('login-mobile').value;
+                
+                if (!mobile) {
+                    alert('Please enter mobile number');
+                    return;
+                }
+
+                fetch('/deliveryboy/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        mobile: mobile
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status && data.data && data.data.token) {
+                        // Save token to localStorage
+                        localStorage.setItem('api_token', data.data.token);
+                        document.getElementById('token-input').value = data.data.token;
+                        
+                        // Update Swagger UI authorization
+                        if (window.ui && window.ui.authActions) {
+                            window.ui.authActions.authorize({
+                                bearerAuth: {
+                                    name: 'bearerAuth',
+                                    schema: {
+                                        type: 'http',
+                                        scheme: 'bearer',
+                                        bearerFormat: 'JWT'
+                                    },
+                                    value: data.data.token
+                                }
+                            });
+                        }
+                        
+                        alert('Login successful! Token saved automatically.');
+                    } else {
+                        alert('Login failed: ' + (data.message || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    alert('Login error: ' + error.message);
+                });
+            };
+
+            // Load saved token on page load
+            window.addEventListener('load', function() {
+                const savedToken = localStorage.getItem('api_token');
+                if (savedToken) {
+                    document.getElementById('token-input').value = savedToken;
+                    console.log('Token loaded from localStorage:', savedToken);
+                }
+            });
+
+            // Also try to load token immediately when DOM is ready
+            document.addEventListener('DOMContentLoaded', function() {
+                const savedToken = localStorage.getItem('api_token');
+                if (savedToken) {
+                    document.getElementById('token-input').value = savedToken;
+                    console.log('Token loaded on DOM ready:', savedToken);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

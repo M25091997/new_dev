@@ -1,0 +1,3414 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "BringMart Delivery Boy API",
+    "description": "Interactive API documentation for BringMart Delivery Boy Mobile Application",
+    "version": "1.0.0",
+    "contact": {
+      "name": "BringMart Development Team",
+      "email": "support@bringmart.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000/",
+      "description": "Local Development Server"
+    },
+    {
+      "url": "https://admin.bringmart.in/",
+      "description": "Production Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Operation successful"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "example": "Error message"
+          }
+        }
+      },
+      "ToggleOnlineRequest": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "boolean",
+            "description": "true for online, false for offline",
+            "example": true
+          }
+        }
+      },
+      "OnlineStatusResponse": {
+        "type": "object",
+        "properties": {
+          "is_online": {
+            "type": "boolean",
+            "example": true
+          },
+          "has_gigs_booked_today": {
+            "type": "boolean",
+            "example": true
+          },
+          "has_valid_booking": {
+            "type": "boolean",
+            "example": true
+          },
+          "can_go_online": {
+            "type": "boolean",
+            "example": true
+          },
+          "today_bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GigBooking"
+            }
+          },
+          "current_time": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-01-15T14:30:00Z"
+          }
+        }
+      },
+      "GigBooking": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "gig_id": {
+            "type": "integer",
+            "example": 5
+          },
+          "delivery_boy_id": {
+            "type": "integer",
+            "example": 10
+          },
+          "status": {
+            "type": "string",
+            "example": "booked"
+          },
+          "gig": {
+            "$ref": "#/components/schemas/Gig"
+          }
+        }
+      },
+      "Gig": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 5
+          },
+          "title": {
+            "type": "string",
+            "example": "Morning Delivery Slot"
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "example": "09:00:00"
+          },
+          "end_time": {
+            "type": "string",
+            "format": "time",
+            "example": "12:00:00"
+          },
+          "location": {
+            "type": "string",
+            "example": "Central Delhi"
+          }
+        }
+      },
+      "TodayScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "schedule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleItem"
+            }
+          },
+          "total_bookings": {
+            "type": "integer",
+            "example": 3
+          },
+          "active_bookings": {
+            "type": "integer",
+            "example": 1
+          },
+          "upcoming_bookings": {
+            "type": "integer",
+            "example": 1
+          },
+          "expired_bookings": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      },
+      "ScheduleItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "gig_id": {
+            "type": "integer",
+            "example": 5
+          },
+          "status": {
+            "type": "string",
+            "example": "booked"
+          },
+          "gig_status": {
+            "type": "string",
+            "enum": ["upcoming", "active", "expired"],
+            "example": "active"
+          },
+          "gig": {
+            "$ref": "#/components/schemas/Gig"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/deliveryboy/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Delivery Boy Login",
+        "description": "Login delivery boy using mobile number and password",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["mobile"],
+                "properties": {
+                  "mobile": {
+                    "type": "string",
+                    "description": "Mobile number",
+                    "example": "9876543210"
+                  },
+                  "fcm_token": {
+                    "type": "string",
+                    "description": "FCM token for push notifications (optional)",
+                    "example": "fcm_token_here"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "description": "Platform (android/ios)",
+                    "example": "android"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Login successful"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "example": 204
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "Indal Kumar Singh"
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "indal6640@gmail.com"
+                        },
+                        "role_id": {
+                          "type": "integer",
+                          "example": 4
+                        },
+                        "delivery_boy_id": {
+                          "type": "integer",
+                          "example": 13
+                        },
+                        "delivery_boy_name": {
+                          "type": "string",
+                          "example": "Indal Kumar Singh"
+                        },
+                        "delivery_boy_mobile": {
+                          "type": "string",
+                          "example": "9546576177"
+                        },
+                        "delivery_boy_dob": {
+                          "type": "string",
+                          "format": "date",
+                          "example": "2001-02-05"
+                        },
+                        "delivery_boy_driving_license_url": {
+                          "type": "string",
+                          "example": "http://localhost:8000/storage/delivery_boy/driving_license/1757086928_63508.png"
+                        },
+                        "delivery_boy_national_identity_card_url": {
+                          "type": "string",
+                          "example": "http://localhost:8000/storage/delivery_boy/national_identity_card/1757086928_56675.png"
+                        },
+                        "delivery_boy_selfie_url": {
+                          "type": "string",
+                          "example": "http://localhost:8000/storage/delivery_boy/selfie/1757086928_60260.png"
+                        },
+                        "token": {
+                          "type": "string",
+                          "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."
+                        },
+                        "token_type": {
+                          "type": "string",
+                          "example": "Bearer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/privacy_policy": {
+      "post": {
+        "tags": ["Settings"],
+        "summary": "Get Privacy Policy",
+        "description": "Get privacy policy and terms & conditions for delivery boy",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Privacy policy retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Privacy policy retrieved successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "privacy_policy_delivery_boy": {
+                          "type": "string",
+                          "description": "HTML content of privacy policy",
+                          "example": "<h1>Privacy Policy</h1><p>Your privacy policy content here...</p>"
+                        },
+                        "terms_conditions_delivery_boy": {
+                          "type": "string",
+                          "description": "HTML content of terms and conditions",
+                          "example": "<h1>Terms & Conditions</h1><p>Your terms and conditions content here...</p>"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Settings not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/status/toggle-online": {
+      "post": {
+        "tags": ["Status Management"],
+        "summary": "Toggle Online/Offline Status",
+        "description": "Allow delivery boy to go online or offline. Validates that they have booked gigs for today and the time slot is still valid.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleOnlineRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "status": true,
+                  "message": "Successfully marked as online!",
+                  "data": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or cannot go online",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "no_gigs_booked": {
+                    "summary": "No gigs booked for today",
+                    "value": {
+                      "status": false,
+                      "message": "You cannot go online without booking any gigs for today. Please book a gig first."
+                    }
+                  },
+                  "gigs_expired": {
+                    "summary": "All gigs expired",
+                    "value": {
+                      "status": false,
+                      "message": "Cannot go online. All your booked gigs for today have expired. Please book a new gig with valid time slot."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/status/online-status": {
+      "post": {
+        "tags": ["Status Management"],
+        "summary": "Get Current Online Status",
+        "description": "Get delivery boy's current online status and today's gig information",
+        "responses": {
+          "200": {
+            "description": "Status information retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/OnlineStatusResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "status": true,
+                  "message": "Status retrieved successfully",
+                  "data": {
+                    "is_online": true,
+                    "has_gigs_booked_today": true,
+                    "has_valid_booking": true,
+                    "can_go_online": true,
+                    "today_bookings": [
+                      {
+                        "id": 1,
+                        "gig_id": 5,
+                        "delivery_boy_id": 10,
+                        "status": "booked",
+                        "gig": {
+                          "id": 5,
+                          "title": "Morning Delivery Slot",
+                          "start_time": "09:00:00",
+                          "end_time": "12:00:00",
+                          "location": "Central Delhi"
+                        }
+                      }
+                    ],
+                    "current_time": "2024-01-15T14:30:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/gigs/available": {
+      "post": {
+        "tags": ["Gigs Management"],
+        "summary": "Get Available Gigs",
+        "description": "Get list of available gigs for the delivery boy to book",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Available gigs retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "boolean", "example": true},
+                    "message": {"type": "string", "example": "Available gigs retrieved successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "gigs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "city_name": {"type": "string", "example": "Delhi"},
+                              "start_time": {"type": "string", "example": "09:00:00"},
+                              "end_time": {"type": "string", "example": "12:00:00"},
+                              "gig_type": {"type": "string", "example": "morning"},
+                              "gig_type_label": {"type": "string", "example": "Morning"},
+                              "min_rate": {"type": "string", "example": "200.00"},
+                              "max_rate": {"type": "string", "example": "250.00"},
+                              "bonus_rate": {"type": "string", "example": "50.00"},
+                              "total_rate": {"type": "string", "example": "300.00"},
+                              "rate_range": {"type": "string", "example": "₹200.00 - ₹250.00 per hour"},
+                              "capacity": {"type": "integer", "example": 10},
+                              "available_slots": {"type": "integer", "example": 7},
+                              "booking_percentage": {"type": "number", "example": 30.0},
+                              "is_featured": {"type": "boolean", "example": true},
+                              "description": {"type": "string", "example": "Morning delivery gig"},
+                              "can_book": {"type": "boolean", "example": true}
+                            }
+                          }
+                        },
+                        "total_gigs": {"type": "integer", "example": 5},
+                        "delivery_boy": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 13},
+                            "name": {"type": "string", "example": "Indal Kumar Singh"},
+                            "city": {"type": "string", "example": "Delhi"},
+                            "status": {"type": "string", "example": "active"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "Unauthorized"}
+        }
+      }
+    },
+    "/deliveryboy/gigs/book": {
+      "post": {
+        "tags": ["Gigs Management"],
+        "summary": "Book a Gig",
+        "description": "Book one or multiple gigs for the delivery boy",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "gig_id": {
+                    "oneOf": [
+                      {"type": "integer", "example": 1},
+                      {"type": "array", "items": {"type": "integer"}, "example": [1, 2, 3]}
+                    ],
+                    "description": "Single gig ID or array of gig IDs to book"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Gig(s) booked successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "boolean", "example": true},
+                    "message": {"type": "string", "example": "Gig(s) booked successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "booked_gigs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "gig_id": {"type": "integer", "example": 1},
+                              "delivery_boy_id": {"type": "integer", "example": 13},
+                              "status": {"type": "string", "example": "booked"},
+                              "booked_at": {"type": "string", "format": "date-time"}
+                            }
+                          }
+                        },
+                        "total_booked": {"type": "integer", "example": 1}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Validation error or gig not available"},
+          "401": {"description": "Unauthorized"}
+        }
+      }
+    },
+    "/deliveryboy/gigs/my-bookings": {
+      "post": {
+        "tags": ["Gigs Management"],
+        "summary": "Get My Bookings",
+        "description": "Get all bookings made by the delivery boy",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Bookings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "boolean", "example": true},
+                    "message": {"type": "string", "example": "Bookings retrieved successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "bookings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "gig_id": {"type": "integer", "example": 1},
+                              "status": {"type": "string", "example": "booked"},
+                              "booked_at": {"type": "string", "format": "date-time"},
+                              "gig": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {"type": "integer", "example": 1},
+                                  "gig_type": {"type": "string", "example": "morning"},
+                                  "start_time": {"type": "string", "example": "09:00:00"},
+                                  "end_time": {"type": "string", "example": "12:00:00"},
+                                  "description": {"type": "string", "example": "Morning delivery gig"}
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "Unauthorized"}
+        }
+      }
+    },
+    "/deliveryboy/gigs/cancel-booking": {
+      "post": {
+        "tags": ["Gigs Management"],
+        "summary": "Cancel Booking",
+        "description": "Cancel a booked gig",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["booking_id"],
+                "properties": {
+                  "booking_id": {"type": "integer", "example": 1, "description": "ID of the booking to cancel"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Booking cancelled successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "boolean", "example": true},
+                    "message": {"type": "string", "example": "Booking cancelled successfully"}
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Validation error or booking not found"},
+          "401": {"description": "Unauthorized"}
+        }
+      }
+    },
+    "/deliveryboy/status/today-schedule": {
+      "post": {
+        "tags": ["Status Management"],
+        "summary": "Get Today's Schedule",
+        "description": "Get delivery boy's complete schedule for today with gig details and status",
+        "responses": {
+          "200": {
+            "description": "Schedule retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/TodayScheduleResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "status": true,
+                  "message": "Schedule retrieved successfully",
+                  "data": {
+                    "schedule": [
+                      {
+                        "id": 1,
+                        "gig_id": 5,
+                        "status": "booked",
+                        "gig_status": "active",
+                        "gig": {
+                          "id": 5,
+                          "title": "Morning Delivery Slot",
+                          "start_time": "09:00:00",
+                          "end_time": "12:00:00",
+                          "location": "Central Delhi"
+                        }
+                      }
+                    ],
+                    "total_bookings": 3,
+                    "active_bookings": 1,
+                    "upcoming_bookings": 1,
+                    "expired_bookings": 1
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/order-requests": {
+      "post": {
+        "tags": ["Order Requests"],
+        "summary": "Get pending order requests",
+        "description": "Get all pending order requests for the authenticated delivery boy",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Order requests retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Order requests retrieved successfully"},
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {"type": "integer", "example": 1},
+                          "order_id": {"type": "integer", "example": 123},
+                          "status": {"type": "string", "example": "pending"},
+                          "expires_at": {"type": "string", "format": "date-time", "example": "2025-09-18T23:30:00Z"},
+                          "order": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 123},
+                              "final_total": {"type": "number", "example": 150.00},
+                              "address": {"type": "string", "example": "123 Main St, City"},
+                              "user": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {"type": "string", "example": "John Doe"},
+                                  "mobile": {"type": "string", "example": "9876543210"}
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/order-requests/{id}/accept": {
+      "post": {
+        "tags": ["Order Requests"],
+        "summary": "Accept an order request",
+        "description": "Accept a pending order request. Generates 6-digit OTP for seller pickup verification and sets delivery_status to 'assigned'. Returns complete seller information including distances. Sends notification to seller with OTP.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order Request ID",
+            "schema": {"type": "integer", "example": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order request accepted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Order accepted successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "order_id": {"type": "integer", "example": 123},
+                        "delivery_status": {"type": "string", "example": "assigned"},
+                        "seller_pickup_otp": {"type": "string", "example": "123456", "description": "6-digit OTP for seller pickup verification"},
+                        "seller": {
+                          "type": "object",
+                          "properties": {
+                            "seller_id": {"type": "integer", "example": 45},
+                            "seller_name": {"type": "string", "example": "John Doe"},
+                            "store_name": {"type": "string", "example": "John's Store"},
+                            "store_logo": {"type": "string", "example": "https://admin.bringmart.in/storage/sellers/logo.png"},
+                            "phone_number": {"type": "string", "example": "+919876543210"},
+                            "address": {"type": "string", "example": "123 Main St, City, State 123456"},
+                            "latitude": {"type": "string", "example": "28.6139"},
+                            "longitude": {"type": "string", "example": "77.2090"},
+                            "distance_from_you": {"type": "string", "example": "2.5 km", "description": "Distance from delivery boy to seller"},
+                            "distance_to_customer": {"type": "string", "example": "3.8 km", "description": "Distance from seller to customer"}
+                          }
+                        },
+                        "customer_address": {
+                          "type": "object",
+                          "properties": {
+                            "address": {"type": "string", "example": "456 Park Avenue, City, State 654321"},
+                            "latitude": {"type": "string", "example": "28.7041"},
+                            "longitude": {"type": "string", "example": "77.1025"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Order request not found or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "Order request not found or expired"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/order-requests/{id}/reject": {
+      "post": {
+        "tags": ["Order Requests"],
+        "summary": "Reject an order request",
+        "description": "Reject a pending order request with optional reason",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order Request ID",
+            "schema": {"type": "integer", "example": 1}
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "description": "Reason for rejection",
+                    "example": "Too far from my location"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order request rejected successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Order request rejected successfully"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/update-location": {
+      "post": {
+        "tags": ["Location Management"],
+        "summary": "Update delivery boy location",
+        "description": "Update current location of the delivery boy",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["latitude", "longitude"],
+                "properties": {
+                  "latitude": {
+                    "type": "number",
+                    "format": "float",
+                    "description": "Latitude coordinate",
+                    "example": 28.6139
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "format": "float",
+                    "description": "Longitude coordinate",
+                    "example": 77.2090
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Location updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Location updated successfully"}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "The latitude field is required."}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/active-orders": {
+      "post": {
+        "tags": ["Active Orders"],
+        "summary": "Get Active Orders",
+        "description": "Get list of active orders assigned to the delivery boy",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Active orders retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Active orders retrieved successfully"},
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {"type": "integer", "example": 123},
+                          "orders_id": {"type": "string", "example": "ORD-12345"},
+                          "final_total": {"type": "number", "example": 150.00},
+                          "delivery_charge": {"type": "number", "example": 50.00},
+                          "active_status": {"type": "integer", "example": 5},
+                          "status_name": {"type": "string", "example": "Out For Delivery"},
+                          "address": {"type": "string", "example": "123 Main St, City"},
+                          "latitude": {"type": "number", "example": 28.6140},
+                          "longitude": {"type": "number", "example": 77.2091},
+                          "delivery_time": {"type": "string", "example": "14:00-16:00"},
+                          "user": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "name": {"type": "string", "example": "John Doe"},
+                              "mobile": {"type": "string", "example": "9876543210"},
+                              "country_code": {"type": "string", "example": "+91"}
+                            }
+                          },
+                          "items_count": {"type": "integer", "example": 2},
+                          "created_at": {"type": "string", "example": "2024-01-15T10:30:00Z"},
+                          "updated_at": {"type": "string", "example": "2024-01-15T11:30:00Z"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/active-orders/{id}/details": {
+      "post": {
+        "tags": ["Active Orders"],
+        "summary": "Get Active Order Details",
+        "description": "Get detailed information of a specific active order",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": {"type": "integer", "example": 123}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order details retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Order details retrieved successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "order": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 123},
+                            "orders_id": {"type": "string", "example": "ORD-12345"},
+                            "final_total": {"type": "number", "example": 150.00},
+                            "delivery_charge": {"type": "number", "example": 50.00},
+                            "payment_method": {"type": "string", "example": "cod"},
+                            "address": {"type": "string", "example": "123 Main St, City"},
+                            "latitude": {"type": "number", "example": 28.6140},
+                            "longitude": {"type": "number", "example": 77.2091},
+                            "delivery_time": {"type": "string", "example": "14:00-16:00"},
+                            "active_status": {"type": "integer", "example": 5},
+                            "status_name": {"type": "string", "example": "Out For Delivery"},
+                            "created_at": {"type": "string", "example": "2024-01-15T10:30:00Z"},
+                            "updated_at": {"type": "string", "example": "2024-01-15T11:30:00Z"}
+                          }
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 1},
+                            "name": {"type": "string", "example": "John Doe"},
+                            "mobile": {"type": "string", "example": "9876543210"},
+                            "country_code": {"type": "string", "example": "+91"},
+                            "email": {"type": "string", "example": "john@example.com"}
+                          }
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "product_name": {"type": "string", "example": "iPhone 15"},
+                              "variant_name": {"type": "string", "example": "128GB Blue"},
+                              "quantity": {"type": "integer", "example": 1},
+                              "price": {"type": "number", "example": 1450.00},
+                              "sub_total": {"type": "number", "example": 1450.00},
+                              "product": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {"type": "integer", "example": 1},
+                                  "name": {"type": "string", "example": "iPhone 15"},
+                                  "image": {"type": "string", "example": "http://domain.com/storage/products/iphone15.jpg"}
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "seller_info": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 456},
+                            "name": {"type": "string", "example": "ABC Store"},
+                            "mobile": {"type": "string", "example": "9876543210"},
+                            "address": {"type": "string", "example": "Store Address"},
+                            "latitude": {"type": "number", "example": 28.6139},
+                            "longitude": {"type": "number", "example": 77.2090}
+                          }
+                        },
+                        "distances": {
+                          "type": "object",
+                          "properties": {
+                            "to_user": {"type": "number", "example": 2.5},
+                            "to_seller": {"type": "number", "example": 1.8}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/active-orders/{id}/reached-seller": {
+      "post": {
+        "tags": ["Active Orders"],
+        "summary": "Reached Seller Location",
+        "description": "Mark that delivery boy has reached seller location. Returns seller OTP and product list.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": {"type": "integer", "example": 123}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reached seller location successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Reached seller location successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "seller_otp": {"type": "string", "example": "123456", "description": "6-digit OTP to verify with seller"},
+                        "seller_info": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 1},
+                            "name": {"type": "string", "example": "ABC Store"},
+                            "store_name": {"type": "string", "example": "ABC Store"},
+                            "store_logo": {"type": "string", "example": "http://domain.com/images/store.jpg"},
+                            "mobile": {"type": "string", "example": "9876543210"},
+                            "address": {"type": "string", "example": "123 Store Street"}
+                          }
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "product_name": {"type": "string", "example": "Product A"},
+                              "variant_name": {"type": "string", "example": "Size: L"},
+                              "image": {"type": "string", "example": "https://admin.bringmart.in/storage/sellers/logo.png"},
+                              "quantity": {"type": "integer", "example": 2},
+                              "price": {"type": "number", "example": 100.00},
+                              "sub_total": {"type": "number", "example": 200.00}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Order not found or not in correct status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "Order not found or not in correct status"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/active-orders/{id}/pickup": {
+      "post": {
+        "tags": ["Active Orders"],
+        "summary": "Pickup Order from Seller",
+        "description": "Verify seller OTP and mark order as picked up",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": {"type": "integer", "example": 123}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["otp"],
+                "properties": {
+                  "otp": {
+                    "type": "string",
+                    "description": "6-digit OTP received from seller",
+                    "example": "123456"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order picked up successfully with customer details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Order picked up successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "order_id": {"type": "integer", "example": 123},
+                        "delivery_status": {"type": "string", "example": "picked_up"},
+                        "customer": {
+                          "type": "object",
+                          "properties": {
+                            "user_id": {"type": "integer", "example": 89},
+                            "name": {"type": "string", "example": "Rahul Kumar"},
+                            "mobile": {"type": "string", "example": "+919876543210"},
+                            "profile_photo": {"type": "string", "example": "https://admin.bringmart.in/storage/users/profile.png"},
+                            "address": {"type": "string", "example": "456 Park Avenue, City, State 654321"},
+                            "latitude": {"type": "string", "example": "28.7041"},
+                            "longitude": {"type": "string", "example": "77.1025"},
+                            "distance_from_seller": {"type": "string", "example": "3.8 km", "description": "Distance from seller to customer location"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid OTP or order not in correct status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "Invalid OTP. Please check and try again."}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/active-orders/{id}/reached-customer": {
+      "post": {
+        "tags": ["Active Orders"],
+        "summary": "Reached Customer Location",
+        "description": "Mark that delivery boy has reached customer location. Returns product list and customer info.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": {"type": "integer", "example": 123}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reached customer location successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Reached customer location successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "product_name": {"type": "string", "example": "Product A"},
+                              "variant_name": {"type": "string", "example": "Size: L"},
+                              "image": {"type": "string", "example": "http://domain.com/images/product.jpg"},
+                              "quantity": {"type": "integer", "example": 2},
+                              "price": {"type": "number", "example": 100.00},
+                              "sub_total": {"type": "number", "example": 200.00}
+                            }
+                          }
+                        },
+                        "can_upload_defects": {"type": "boolean", "example": true, "description": "Whether defect image upload is available"},
+                        "customer_info": {
+                          "type": "object",
+                          "properties": {
+                            "name": {"type": "string", "example": "John Doe"},
+                            "mobile": {"type": "string", "example": "9876543210"},
+                            "address": {"type": "string", "example": "456 Customer Street"},
+                            "latitude": {"type": "string", "example": "28.7041"},
+                            "longitude": {"type": "string", "example": "77.1025"},
+                            "profile_photo": {"type": "string", "example": "https://admin.bringmart.in/storage/users/profile.png"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Order not found or not in correct status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "Order not found or not in correct status"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/active-orders/{id}/upload-defects": {
+      "post": {
+        "tags": ["Active Orders"],
+        "summary": "Upload Defect Video",
+        "description": "Upload video of product defects before delivery completion (optional step). Max video size: 50MB. Supported formats: mp4, mov, avi",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": {"type": "integer", "example": 123}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["defect_video"],
+                "properties": {
+                  "defect_video": {
+                    "type": "string",
+                    "description": "Base64 encoded video (max 50MB)",
+                    "example": "data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDE..."
+                  },
+                  "defect_notes": {
+                    "type": "string",
+                    "description": "Notes about the defects",
+                    "example": "Product packaging is damaged and seal is broken"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Defect video uploaded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Defect video uploaded successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "uploaded_video": {
+                          "type": "string",
+                          "example": "https://admin.bringmart.in/uploads/defects/123/defect_video_1730000000.mp4"
+                        },
+                        "video_size": {
+                          "type": "string",
+                          "description": "Size of uploaded video in MB",
+                          "example": "12.5 MB"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or order not in correct status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "Order not found or not in correct status"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/active-orders/{id}/complete": {
+      "post": {
+        "tags": ["Active Orders"],
+        "summary": "Complete Order",
+        "description": "Mark an active order as completed/delivered. Order must be in 'reached_customer' status. OTP verification is required if: 1) generate_otp setting is enabled, OR 2) order amount >= high_value_order_amount (default 10000) and require_otp_for_high_value_orders setting is enabled.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": {"type": "integer", "example": 123}
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "payment_type": {
+                    "type": "string",
+                    "enum": ["cash", "qr_code"],
+                    "description": "Payment collection method for COD orders. Default is 'cash' for backward compatibility.",
+                    "example": "cash"
+                  },
+                  "otp": {
+                    "type": "string",
+                    "description": "6-digit OTP from customer (required if OTP verification is enabled or order amount >= 10000 with high value OTP setting enabled)",
+                    "example": "123456"
+                  },
+                  "delivery_notes": {
+                    "type": "string",
+                    "description": "Delivery notes",
+                    "example": "Order delivered successfully"
+                  },
+                  "razorpay_order_id": {
+                    "type": "string",
+                    "description": "Required if payment_type is 'qr_code'. Razorpay order ID from QR payment.",
+                    "example": "order_MNqwertyuiop123"
+                  },
+                  "razorpay_payment_id": {
+                    "type": "string",
+                    "description": "Required if payment_type is 'qr_code'. Razorpay payment ID from QR payment.",
+                    "example": "pay_MNqwertyuiop123"
+                  },
+                  "razorpay_signature": {
+                    "type": "string",
+                    "description": "Required if payment_type is 'qr_code'. Razorpay signature for payment verification.",
+                    "example": "1234567890abcdef"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Order completed successfully! Payment received via QR Code. You have earned ₹50.00."},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "order_id": {"type": "integer", "example": 123},
+                        "order_amount": {"type": "number", "format": "float", "example": 500.00},
+                        "payment_method": {"type": "string", "example": "cod"},
+                        "payment_collection_type": {"type": "string", "enum": ["cash", "qr_code"], "example": "qr_code", "description": "How payment was collected for COD orders"},
+                        "earnings": {
+                          "type": "object",
+                          "properties": {
+                            "bonus_amount": {"type": "number", "format": "float", "example": 50.00},
+                            "bonus_details": {"type": "object"},
+                            "cash_collected": {"type": "number", "format": "float", "example": 0.00, "description": "Cash collected amount. Will be 0.00 for QR payments"},
+                            "total_earned": {"type": "number", "format": "float", "example": 50.00}
+                          }
+                        },
+                        "wallet": {
+                          "type": "object",
+                          "properties": {
+                            "previous_balance": {"type": "number", "format": "float", "example": 1000.00},
+                            "bonus_credited": {"type": "number", "format": "float", "example": 50.00},
+                            "new_balance": {"type": "number", "format": "float", "example": 1050.00},
+                            "total_cash_in_hand": {"type": "number", "format": "float", "example": 2500.00}
+                          }
+                        },
+                        "qr_payment": {
+                          "type": "object",
+                          "description": "Present only if payment_type is 'qr_code'",
+                          "properties": {
+                            "verified": {"type": "boolean", "example": true},
+                            "razorpay_order_id": {"type": "string", "example": "order_MNqwertyuiop123"},
+                            "razorpay_payment_id": {"type": "string", "example": "pay_MNqwertyuiop123"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "OTP validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "Invalid OTP. Please verify the OTP with customer and try again."}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/active-orders/{id}/generate-qr": {
+      "post": {
+        "tags": ["Active Orders"],
+        "summary": "Generate QR Code for COD Order",
+        "description": "Generate Razorpay QR Code for COD order payment. Customer can scan this QR code and pay via UPI app.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": {"type": "integer", "example": 123}
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "QR Code generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "QR Code generated successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "qr_id": {"type": "string", "example": "qr_ABC123XYZ", "description": "QR Code ID - store this for polling"},
+                        "qr_string": {"type": "string", "example": "upi://pay?pa=merchant@razorpay&pn=Merchant&am=500.00&cu=INR", "description": "UPI payment string"},
+                        "qr_image_content": {"type": "string", "example": "data:image/png;base64,iVBORw0KGgoAAAANS...", "description": "Base64 encoded QR code image"},
+                        "amount": {"type": "number", "format": "float", "example": 500.00, "description": "Order amount"},
+                        "status": {"type": "string", "example": "active", "description": "QR code status"},
+                        "short_url": {"type": "string", "example": "https://rzp.io/qr/xxxxx", "description": "Short URL for QR code"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Order is not COD or QR code generation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "QR Code can only be generated for COD orders"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/active-orders/{id}/check-qr-payment": {
+      "post": {
+        "tags": ["Active Orders"],
+        "summary": "Check Razorpay Payment Status by Payment ID",
+        "description": "Check Razorpay payment status by payment_id. Useful for verifying payment status after QR code payment.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": {"type": "integer", "example": 123}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["payment_id"],
+                "properties": {
+                  "payment_id": {
+                    "type": "string",
+                    "description": "Razorpay Payment ID",
+                    "example": "pay_MNqwertyuiop123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment status retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Payment status: captured - Payment is successful"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "payment_id": {"type": "string", "example": "pay_MNqwertyuiop123"},
+                        "payment_status": {"type": "string", "enum": ["pending", "authorized", "captured", "refunded", "failed", "cancelled", "unknown"], "example": "captured"},
+                        "is_success": {"type": "boolean", "example": true, "description": "true if payment_status is captured or authorized"},
+                        "amount": {"type": "number", "format": "float", "example": 500.00, "description": "Payment amount in rupees"},
+                        "currency": {"type": "string", "example": "INR"},
+                        "order_id": {"type": "string", "example": "order_MNqwertyuiop123"},
+                        "method": {"type": "string", "example": "upi", "description": "Payment method"},
+                        "description": {"type": "string", "example": null},
+                        "created_at": {"type": "string", "format": "date-time", "example": "2024-01-15 14:30:00"},
+                        "captured_at": {"type": "string", "format": "date-time", "example": "2024-01-15 14:30:05"},
+                        "email": {"type": "string", "example": "customer@example.com"},
+                        "contact": {"type": "string", "example": "+919876543210"},
+                        "payment_details": {"type": "object", "description": "Full Razorpay payment object with all fields for debugging"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payment ID is required or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "Payment ID is required in request body"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/dashboard/earnings": {
+      "post": {
+        "tags": ["Dashboard & Earnings"],
+        "summary": "Get earnings and statistics with date filter",
+        "description": "Get delivery boy earnings and statistics for specific date or date range",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Specific date (YYYY-MM-DD). If not provided, defaults to today",
+                    "example": "2025-01-15"
+                  },
+                  "start_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Start date for range filter (YYYY-MM-DD)",
+                    "example": "2025-01-10"
+                  },
+                  "end_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "End date for range filter (YYYY-MM-DD)",
+                    "example": "2025-01-15"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Earnings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Earnings retrieved successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "period": {"type": "string", "example": "Jan 15, 2025"},
+                        "earning": {"type": "number", "example": 1250.00},
+                        "orders": {"type": "integer", "example": 12},
+                        "hours": {"type": "string", "example": "6h"},
+                        "trips": {"type": "integer", "example": 8},
+                        "balance": {"type": "number", "example": 12500.00},
+                        "cash_in_hand": {"type": "number", "example": 2500.00}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/dashboard/today-earnings": {
+      "post": {
+        "tags": ["Dashboard & Earnings"],
+        "summary": "Get today's earnings and statistics",
+        "description": "Get delivery boy earnings and statistics for today",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Today's earnings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Today's earnings retrieved successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "period": {"type": "string", "example": "Today"},
+                        "earning": {"type": "number", "example": 1250.00},
+                        "orders": {"type": "integer", "example": 12},
+                        "hours": {"type": "string", "example": "6h"},
+                        "trips": {"type": "integer", "example": 8},
+                        "balance": {"type": "number", "example": 12500.00},
+                        "cash_in_hand": {"type": "number", "example": 2500.00}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/dashboard/recent-transactions": {
+      "post": {
+        "tags": ["Dashboard & Earnings"],
+        "summary": "Get recent transactions with date filter support",
+        "description": "Get recent delivery boy transactions with optional date filtering",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "description": "Number of transactions to return",
+                    "example": 10
+                  },
+                  "start_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Start date for filtering transactions (YYYY-MM-DD)",
+                    "example": "2025-01-10"
+                  },
+                  "end_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "End date for filtering transactions (YYYY-MM-DD)",
+                    "example": "2025-01-15"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recent transactions retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Recent transactions retrieved successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "period": {"type": "string", "example": "Jan 10 - Jan 15, 2025"},
+                        "transactions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "string", "example": "ft_1"},
+                              "type": {"type": "string", "example": "earning"},
+                              "type_label": {"type": "string", "example": "Delivery"},
+                              "amount": {"type": "number", "example": 150.00},
+                              "order_id": {"type": "integer", "example": 123},
+                              "created_at": {"type": "string", "example": "2025-01-15T14:30:00Z"},
+                              "formatted_time": {"type": "string", "example": "2:30 PM"},
+                              "message": {"type": "string", "example": "Order delivered successfully"},
+                              "icon": {"type": "string", "example": "package"}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/dashboard/total-earnings": {
+      "post": {
+        "tags": ["Dashboard & Earnings"],
+        "summary": "Get total earnings summary",
+        "description": "Get delivery boy total earnings summary (today, this week, this month)",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Total earnings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Total earnings retrieved successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "today": {"type": "number", "example": 1250.00},
+                        "this_week": {"type": "number", "example": 8750.00},
+                        "this_month": {"type": "number", "example": 12500.00},
+                        "total_balance": {"type": "number", "example": 12500.00}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/dashboard/summary": {
+      "post": {
+        "tags": ["Dashboard & Earnings"],
+        "summary": "Get comprehensive dashboard summary",
+        "description": "Get all dashboard data in one API call - today's stats, total earnings, recent transactions",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Dashboard summary retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Dashboard summary retrieved successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "today_stats": {
+                          "type": "object",
+                          "properties": {
+                            "period": {"type": "string", "example": "Today"},
+                            "earning": {"type": "number", "example": 1250.00},
+                            "orders": {"type": "integer", "example": 12},
+                            "hours": {"type": "string", "example": "6h"},
+                            "trips": {"type": "integer", "example": 8},
+                            "balance": {"type": "number", "example": 12500.00},
+                            "cash_in_hand": {"type": "number", "example": 2500.00}
+                          }
+                        },
+                        "total_earnings": {
+                          "type": "object",
+                          "properties": {
+                            "today": {"type": "number", "example": 1250.00},
+                            "this_week": {"type": "number", "example": 8750.00},
+                            "this_month": {"type": "number", "example": 12500.00},
+                            "total_balance": {"type": "number", "example": 12500.00}
+                          }
+                        },
+                        "recent_transactions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {"type": "string", "example": "earning"},
+                              "type_label": {"type": "string", "example": "Delivery"},
+                              "amount": {"type": "number", "example": 150.00},
+                              "formatted_time": {"type": "string", "example": "2:30 PM"},
+                              "message": {"type": "string", "example": "Order delivered successfully"}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/payment/cash-info": {
+      "post": {
+        "tags": ["Cash Payment Management"],
+        "summary": "Get Cash In Hand Info",
+        "description": "Get delivery boy's cash in hand amount and payment limit information",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Cash information retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Success"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "cash_in_hand": {"type": "number", "example": 2500.00},
+                        "cash_limit": {"type": "number", "example": 2000.00},
+                        "exceeds_limit": {"type": "boolean", "example": true},
+                        "can_work": {"type": "boolean", "example": false},
+                        "amount_to_pay": {"type": "number", "example": 2500.00},
+                        "message": {"type": "string", "example": "Your cash in hand (₹2500) exceeds the limit of ₹2000. Please pay to continue working."},
+                        "razorpay_enabled": {"type": "boolean", "example": true}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/payment/create-order": {
+      "post": {
+        "tags": ["Cash Payment Management"],
+        "summary": "Create Razorpay Payment Order",
+        "description": "Create a Razorpay order for delivery boy to pay their complete cash in hand amount. Amount is automatically calculated from cash_received (server-side for security).",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Razorpay order created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Success"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "order_id": {"type": "string", "example": "order_MNqwertyuiop123"},
+                        "amount": {"type": "number", "example": 2500.00},
+                        "amount_in_paise": {"type": "integer", "example": 250000},
+                        "currency": {"type": "string", "example": "INR"},
+                        "razorpay_key": {"type": "string", "example": "rzp_test_xxxxx"},
+                        "delivery_boy_name": {"type": "string", "example": "John Doe"},
+                        "delivery_boy_mobile": {"type": "string", "example": "9876543210"},
+                        "description": {"type": "string", "example": "Cash Payment - ₹2500"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or payment not required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "Payment amount cannot be greater than your cash in hand (₹2000)"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/payment/verify": {
+      "post": {
+        "tags": ["Cash Payment Management"],
+        "summary": "Verify Razorpay Payment",
+        "description": "Verify Razorpay payment signature and update delivery boy cash in hand. Amount is verified from Razorpay order details (server-side for security).",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["razorpay_order_id", "razorpay_payment_id", "razorpay_signature"],
+                "properties": {
+                  "razorpay_order_id": {
+                    "type": "string",
+                    "description": "Razorpay order ID",
+                    "example": "order_MNqwertyuiop123"
+                  },
+                  "razorpay_payment_id": {
+                    "type": "string",
+                    "description": "Razorpay payment ID",
+                    "example": "pay_MNqwertyuiop123"
+                  },
+                  "razorpay_signature": {
+                    "type": "string",
+                    "description": "Razorpay signature for verification",
+                    "example": "1234567890abcdef"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment verified and processed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Payment successful! Your cash in hand has been updated."},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "payment_id": {"type": "string", "example": "pay_MNqwertyuiop123"},
+                        "order_id": {"type": "string", "example": "order_MNqwertyuiop123"},
+                        "amount_paid": {"type": "number", "example": 2500.00},
+                        "previous_cash": {"type": "number", "example": 2500.00},
+                        "current_cash": {"type": "number", "example": 0.00},
+                        "transaction_id": {"type": "integer", "example": 12345},
+                        "transaction_date": {"type": "string", "example": "22/10/2025 14:30:00"},
+                        "can_work_now": {"type": "boolean", "example": true}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payment verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 0},
+                    "message": {"type": "string", "example": "Payment verification failed! Invalid signature."}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/payment/history": {
+      "post": {
+        "tags": ["Cash Payment Management"],
+        "summary": "Get Payment History",
+        "description": "Get delivery boy's cash payment history with pagination",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "description": "Number of records to fetch",
+                    "example": 20,
+                    "default": 20
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "description": "Offset for pagination",
+                    "example": 0,
+                    "default": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment history retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Success"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transactions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 12345},
+                              "amount": {"type": "number", "example": 2500.00},
+                              "status": {"type": "string", "example": "success"},
+                              "message": {"type": "string", "example": "Cash payment via Razorpay. Payment ID: pay_MNqwertyuiop123"},
+                              "date": {"type": "string", "example": "22/10/2025 14:30:00"},
+                              "created_at": {"type": "string", "example": "22/10/2025 14:30:00"}
+                            }
+                          }
+                        },
+                        "total_count": {"type": "integer", "example": 10},
+                        "current_page": {"type": "integer", "example": 1},
+                        "per_page": {"type": "integer", "example": 20},
+                        "has_more": {"type": "boolean", "example": false}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/analytics/working-hours": {
+      "post": {
+        "tags": ["Analytics & Working Hours"],
+        "summary": "Get Delivery Boy Working Hours Analytics",
+        "description": "Get detailed working hours analytics for delivery boy. Supports per order, per day, per week, per month, and custom period analysis.",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["delivery_boy_id", "period"],
+                "properties": {
+                  "delivery_boy_id": {
+                    "type": "integer",
+                    "description": "Delivery boy ID",
+                    "example": 1
+                  },
+                  "period": {
+                    "type": "string",
+                    "enum": ["order", "day", "week", "month", "custom"],
+                    "description": "Analysis period type",
+                    "example": "day"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Specific date for daily analysis (YYYY-MM-DD)",
+                    "example": "2025-11-04"
+                  },
+                  "start_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Start date for custom period (required if period=custom)",
+                    "example": "2025-11-01"
+                  },
+                  "end_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "End date for custom period (required if period=custom)",
+                    "example": "2025-11-04"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "Number of records per page (for order period)",
+                    "example": 20,
+                    "default": 20
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "description": "Offset for pagination (for order period)",
+                    "example": 0,
+                    "default": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Analytics data retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "success"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "delivery_boy_id": {"type": "integer", "example": 1},
+                        "period": {"type": "string", "example": "day"},
+                        "date": {"type": "string", "example": "2025-11-04"},
+                        "total_orders_assigned": {"type": "integer", "example": 15},
+                        "total_orders_completed": {"type": "integer", "example": 12},
+                        "total_distance_km": {"type": "number", "example": 45.5},
+                        "total_working_hours": {"type": "number", "example": 6.5},
+                        "avg_delivery_time_minutes": {"type": "number", "example": 32.5},
+                        "avg_distance_per_order_km": {"type": "number", "example": 3.79}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deliveryboy/analytics/update-distance": {
+      "post": {
+        "tags": ["Analytics & Working Hours"],
+        "summary": "Update Order Distance and Completion Time",
+        "description": "Update the total distance covered and delivery completion time for an order. Called by delivery boy app when order is completed.",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["order_id", "total_distance_covered"],
+                "properties": {
+                  "order_id": {
+                    "type": "integer",
+                    "description": "Order ID",
+                    "example": 1234
+                  },
+                  "total_distance_covered": {
+                    "type": "number",
+                    "description": "Total distance covered in kilometers",
+                    "example": 3.5
+                  },
+                  "delivery_completed_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Delivery completion timestamp (optional, uses current time if not provided)",
+                    "example": "2025-11-04T14:30:00Z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Distance and delivery time updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Distance and delivery time updated successfully"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "order_id": {"type": "integer", "example": 1234},
+                        "orders_id": {"type": "string", "example": "ORD-2025-1234"},
+                        "total_distance_covered": {"type": "number", "example": 3.5},
+                        "delivery_duration_minutes": {"type": "integer", "example": 32},
+                        "delivery_duration_hours": {"type": "number", "example": 0.53},
+                        "assigned_at": {"type": "string", "example": "2025-11-04T14:00:00Z"},
+                        "completed_at": {"type": "string", "example": "2025-11-04T14:32:00Z"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/delivery-tracking": {
+      "post": {
+        "tags": ["Customer - Delivery Tracking"],
+        "summary": "Get Delivery Tracking Information",
+        "description": "Get real-time delivery tracking information for customer's order including distance, duration, and delivery boy details.",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["order_id"],
+                "properties": {
+                  "order_id": {
+                    "type": "integer",
+                    "description": "Order ID",
+                    "example": 1234
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tracking information retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "success"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "order_id": {"type": "integer", "example": 1234},
+                        "orders_id": {"type": "string", "example": "ORD-2025-1234"},
+                        "delivery_boy_assigned": {"type": "boolean", "example": true},
+                        "delivery_boy_assigned_at": {"type": "string", "example": "2025-11-04T14:00:00Z"},
+                        "order_picked_at": {"type": "string", "example": "2025-11-04T14:15:00Z"},
+                        "delivery_completed_at": {"type": "string", "example": "2025-11-04T14:32:00Z"},
+                        "estimated_distance_km": {"type": "number", "example": 3.5},
+                        "delivery_duration_minutes": {"type": "integer", "example": 32},
+                        "delivery_duration_hours": {"type": "number", "example": 0.53},
+                        "delivery_boy": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 1},
+                            "name": {"type": "string", "example": "John Doe"},
+                            "mobile": {"type": "string", "example": "+919876543210"}
+                          }
+                        },
+                        "status": {"type": "string", "example": "delivered"},
+                        "delivery_status": {"type": "string", "example": "delivered"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/delivery-tracking/timeline": {
+      "post": {
+        "tags": ["Customer - Delivery Tracking"],
+        "summary": "Get Order Timeline",
+        "description": "Get complete order timeline with all timestamps from order placement to delivery completion.",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["order_id"],
+                "properties": {
+                  "order_id": {
+                    "type": "integer",
+                    "description": "Order ID",
+                    "example": 1234
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Timeline retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "success"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "order_id": {"type": "integer", "example": 1234},
+                        "orders_id": {"type": "string", "example": "ORD-2025-1234"},
+                        "timeline": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "status": {"type": "string", "example": "Order Placed"},
+                              "timestamp": {"type": "string", "example": "2025-11-04T13:45:00Z"},
+                              "completed": {"type": "boolean", "example": true}
+                            }
+                          }
+                        },
+                        "total_time_taken_minutes": {"type": "integer", "example": 32},
+                        "total_distance_km": {"type": "number", "example": 3.5}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/delivery_boys/analytics/working-hours": {
+      "post": {
+        "tags": ["Admin - Analytics"],
+        "summary": "Get Delivery Boy Working Hours (Admin)",
+        "description": "Admin API to get detailed working hours analytics for any delivery boy.",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["delivery_boy_id", "period"],
+                "properties": {
+                  "delivery_boy_id": {"type": "integer", "example": 1},
+                  "period": {
+                    "type": "string",
+                    "enum": ["order", "day", "week", "month", "custom"],
+                    "example": "week"
+                  },
+                  "start_date": {"type": "string", "format": "date", "example": "2025-11-01"},
+                  "end_date": {"type": "string", "format": "date", "example": "2025-11-04"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Analytics retrieved successfully"
+          }
+        }
+      }
+    },
+    "/delivery_boys/analytics/performance": {
+      "post": {
+        "tags": ["Admin - Analytics"],
+        "summary": "Get All Delivery Boys Performance Comparison",
+        "description": "Admin API to compare performance of all delivery boys for a given period.",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "period": {
+                    "type": "string",
+                    "enum": ["day", "week", "month"],
+                    "default": "month",
+                    "example": "week"
+                  },
+                  "limit": {"type": "integer", "default": 20, "example": 20},
+                  "offset": {"type": "integer", "default": 0, "example": 0}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Performance data retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "success"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "period": {"type": "string", "example": "week"},
+                        "start_date": {"type": "string", "example": "2025-10-28"},
+                        "end_date": {"type": "string", "example": "2025-11-04"},
+                        "delivery_boys": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "name": {"type": "string", "example": "John Doe"},
+                              "mobile": {"type": "string", "example": "+919876543210"},
+                              "total_orders": {"type": "integer", "example": 50},
+                              "completed_orders": {"type": "integer", "example": 48},
+                              "completion_rate": {"type": "number", "example": 96.00},
+                              "total_distance_km": {"type": "number", "example": 150.5},
+                              "total_working_hours": {"type": "number", "example": 45.5},
+                              "avg_delivery_time_minutes": {"type": "number", "example": 28.5}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/delivery_boy/seller_ratings/save": {
+      "post": {
+        "tags": ["Seller Ratings"],
+        "summary": "Save/Update Seller Rating",
+        "description": "Rate a seller or update existing rating by delivery boy",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["seller_id", "rate"],
+                "properties": {
+                  "seller_id": {
+                    "type": "integer",
+                    "description": "ID of the seller to rate",
+                    "example": 1
+                  },
+                  "rate": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "description": "Rating value (1-5)",
+                    "example": 5
+                  },
+                  "review": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "Review text (optional)",
+                    "example": "Great seller, very cooperative and products are always fresh."
+                  },
+                  "order_id": {
+                    "type": "integer",
+                    "description": "Associated order ID (optional)",
+                    "example": 123
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rating saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Seller rating saved successfully!"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {"type": "integer", "example": 1},
+                        "seller_id": {"type": "integer", "example": 1},
+                        "delivery_boy_id": {"type": "integer", "example": 5},
+                        "order_id": {"type": "integer", "example": 123},
+                        "rate": {"type": "integer", "example": 5},
+                        "review": {"type": "string", "example": "Great seller, very cooperative and products are always fresh."},
+                        "status": {"type": "integer", "example": 1},
+                        "created_at": {"type": "string", "format": "date-time"},
+                        "updated_at": {"type": "string", "format": "date-time"},
+                        "seller": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 1},
+                            "name": {"type": "string", "example": "John Store"},
+                            "store_name": {"type": "string", "example": "John's Grocery"},
+                            "logo": {"type": "string", "example": "logo_url"}
+                          }
+                        },
+                        "order": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 123},
+                            "order_number": {"type": "string", "example": "ORD-12345"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/delivery_boy/seller_ratings/get": {
+      "get": {
+        "tags": ["Seller Ratings"],
+        "summary": "Get My Rating for a Seller",
+        "description": "Get the rating given by the authenticated delivery boy for a specific seller",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "seller_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID of the seller",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rating retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {"type": "integer", "example": 1},
+                        "seller_id": {"type": "integer", "example": 1},
+                        "delivery_boy_id": {"type": "integer", "example": 5},
+                        "order_id": {"type": "integer", "example": 123},
+                        "rate": {"type": "integer", "example": 5},
+                        "review": {"type": "string", "example": "Great seller, very cooperative and products are always fresh."},
+                        "status": {"type": "integer", "example": 1},
+                        "seller": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 1},
+                            "name": {"type": "string", "example": "John Store"},
+                            "store_name": {"type": "string", "example": "John's Grocery"},
+                            "logo": {"type": "string", "example": "logo_url"}
+                          }
+                        },
+                        "order": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 123},
+                            "order_number": {"type": "string", "example": "ORD-12345"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rating not found or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/delivery_boy/seller_ratings/list": {
+      "get": {
+        "tags": ["Seller Ratings"],
+        "summary": "Get All Ratings for a Seller",
+        "description": "Get all ratings for a specific seller with statistics",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "seller_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID of the seller",
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "description": "Number of records per page",
+            "example": 10
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "Number of records to skip",
+            "example": 0
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "id"
+            },
+            "description": "Sort field",
+            "example": "id"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["ASC", "DESC"],
+              "default": "DESC"
+            },
+            "description": "Sort order",
+            "example": "DESC"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ratings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "average_rating": {"type": "number", "example": 4.5},
+                        "total_ratings": {"type": "integer", "example": 25},
+                        "one_star_rating": {"type": "integer", "example": 1},
+                        "two_star_rating": {"type": "integer", "example": 2},
+                        "three_star_rating": {"type": "integer", "example": 3},
+                        "four_star_rating": {"type": "integer", "example": 8},
+                        "five_star_rating": {"type": "integer", "example": 11},
+                        "rating_list": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "seller_id": {"type": "integer", "example": 1},
+                              "delivery_boy_id": {"type": "integer", "example": 5},
+                              "order_id": {"type": "integer", "example": 123},
+                              "rate": {"type": "integer", "example": 5},
+                              "review": {"type": "string", "example": "Great seller!"},
+                              "status": {"type": "integer", "example": 1},
+                              "created_at": {"type": "string", "format": "date-time"},
+                              "updated_at": {"type": "string", "format": "date-time"},
+                              "delivery_boy": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {"type": "integer", "example": 5},
+                                  "name": {"type": "string", "example": "Rajesh Kumar"},
+                                  "mobile": {"type": "string", "example": "9876543210"}
+                                }
+                              },
+                              "order": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {"type": "integer", "example": 123},
+                                  "order_number": {"type": "string", "example": "ORD-12345"}
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "total": {"type": "integer", "example": 25}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/delivery_boy_ratings/save": {
+      "post": {
+        "tags": ["Delivery Boy Ratings"],
+        "summary": "Save/Update Delivery Boy Rating",
+        "description": "Rate a delivery boy or update existing rating by customer",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["delivery_boy_id", "rate"],
+                "properties": {
+                  "delivery_boy_id": {
+                    "type": "integer",
+                    "description": "ID of the delivery boy to rate",
+                    "example": 5
+                  },
+                  "rate": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "description": "Rating value (1-5)",
+                    "example": 5
+                  },
+                  "review": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "Review text (optional)",
+                    "example": "Very punctual and polite delivery boy. Delivered on time!"
+                  },
+                  "order_id": {
+                    "type": "integer",
+                    "description": "Associated order ID (optional)",
+                    "example": 123
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rating saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "message": {"type": "string", "example": "Delivery boy rating saved successfully!"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {"type": "integer", "example": 1},
+                        "delivery_boy_id": {"type": "integer", "example": 5},
+                        "user_id": {"type": "integer", "example": 10},
+                        "order_id": {"type": "integer", "example": 123},
+                        "rate": {"type": "integer", "example": 5},
+                        "review": {"type": "string", "example": "Very punctual and polite delivery boy. Delivered on time!"},
+                        "status": {"type": "integer", "example": 1},
+                        "created_at": {"type": "string", "format": "date-time"},
+                        "updated_at": {"type": "string", "format": "date-time"},
+                        "delivery_boy": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 5},
+                            "name": {"type": "string", "example": "Rajesh Kumar"},
+                            "mobile": {"type": "string", "example": "9876543210"}
+                          }
+                        },
+                        "order": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 123},
+                            "order_number": {"type": "string", "example": "ORD-12345"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/delivery_boy_ratings/get": {
+      "get": {
+        "tags": ["Delivery Boy Ratings"],
+        "summary": "Get My Rating for a Delivery Boy",
+        "description": "Get the rating given by the authenticated customer for a specific delivery boy",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "delivery_boy_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID of the delivery boy",
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rating retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {"type": "integer", "example": 1},
+                        "delivery_boy_id": {"type": "integer", "example": 5},
+                        "user_id": {"type": "integer", "example": 10},
+                        "order_id": {"type": "integer", "example": 123},
+                        "rate": {"type": "integer", "example": 5},
+                        "review": {"type": "string", "example": "Very punctual and polite delivery boy. Delivered on time!"},
+                        "status": {"type": "integer", "example": 1},
+                        "delivery_boy": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 5},
+                            "name": {"type": "string", "example": "Rajesh Kumar"},
+                            "mobile": {"type": "string", "example": "9876543210"}
+                          }
+                        },
+                        "order": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "integer", "example": 123},
+                            "order_number": {"type": "string", "example": "ORD-12345"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rating not found or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/delivery_boy_ratings/list": {
+      "get": {
+        "tags": ["Delivery Boy Ratings"],
+        "summary": "Get All Ratings for a Delivery Boy",
+        "description": "Get all ratings for a specific delivery boy with statistics",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "delivery_boy_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID of the delivery boy",
+            "example": 5
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "description": "Number of records per page",
+            "example": 10
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "Number of records to skip",
+            "example": 0
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "id"
+            },
+            "description": "Sort field",
+            "example": "id"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["ASC", "DESC"],
+              "default": "DESC"
+            },
+            "description": "Sort order",
+            "example": "DESC"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ratings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "integer", "example": 1},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "average_rating": {"type": "number", "example": 4.8},
+                        "total_ratings": {"type": "integer", "example": 50},
+                        "one_star_rating": {"type": "integer", "example": 0},
+                        "two_star_rating": {"type": "integer", "example": 1},
+                        "three_star_rating": {"type": "integer", "example": 2},
+                        "four_star_rating": {"type": "integer", "example": 10},
+                        "five_star_rating": {"type": "integer", "example": 37},
+                        "rating_list": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {"type": "integer", "example": 1},
+                              "delivery_boy_id": {"type": "integer", "example": 5},
+                              "user_id": {"type": "integer", "example": 10},
+                              "order_id": {"type": "integer", "example": 123},
+                              "rate": {"type": "integer", "example": 5},
+                              "review": {"type": "string", "example": "Very punctual and polite delivery boy. Delivered on time!"},
+                              "status": {"type": "integer", "example": 1},
+                              "created_at": {"type": "string", "format": "date-time"},
+                              "updated_at": {"type": "string", "format": "date-time"},
+                              "user": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {"type": "integer", "example": 10},
+                                  "name": {"type": "string", "example": "Customer Name"},
+                                  "profile": {"type": "string", "example": "profile_url"}
+                                }
+                              },
+                              "order": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {"type": "integer", "example": 123},
+                                  "order_number": {"type": "string", "example": "ORD-12345"}
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "total": {"type": "integer", "example": 50}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "Authentication operations for delivery boy login"
+    },
+    {
+      "name": "Status Management",
+      "description": "Operations related to delivery boy online/offline status and gig management"
+    },
+    {
+      "name": "Gigs Management",
+      "description": "Operations related to gigs booking, viewing available gigs, and managing bookings"
+    },
+    {
+      "name": "Order Requests",
+      "description": "Operations related to order requests - accepting, rejecting, and viewing pending requests"
+    },
+    {
+      "name": "Location Management",
+      "description": "Operations related to delivery boy location tracking and updates"
+    },
+    {
+      "name": "Active Orders",
+      "description": "Operations related to active orders management - viewing, getting details, and completing orders"
+    },
+    {
+      "name": "Dashboard & Earnings",
+      "description": "Operations related to delivery boy dashboard, earnings tracking, and statistics"
+    },
+    {
+      "name": "Cash Payment Management",
+      "description": "Operations related to delivery boy cash in hand management and Razorpay payment processing"
+    },
+    {
+      "name": "Analytics & Working Hours",
+      "description": "Operations related to delivery boy working hours tracking, distance covered, and delivery performance analytics"
+    },
+    {
+      "name": "Customer - Delivery Tracking",
+      "description": "Customer APIs for tracking delivery progress, timeline, and delivery boy information"
+    },
+    {
+      "name": "Admin - Analytics",
+      "description": "Admin APIs for viewing delivery boy analytics, performance comparison, and working hours reports"
+    },
+    {
+      "name": "Seller Ratings",
+      "description": "Operations related to seller ratings - delivery boys can rate sellers after completing orders"
+    },
+    {
+      "name": "Delivery Boy Ratings",
+      "description": "Operations related to delivery boy ratings - customers can rate delivery boys after order delivery"
+    }
+  ]
+}

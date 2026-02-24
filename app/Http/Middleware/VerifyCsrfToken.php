@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken as Middleware;
+
+class VerifyCsrfToken extends Middleware
+{
+    /**
+     * The URIs that should be excluded from CSRF verification.
+     *
+     * @var array<int, string>
+     */
+    protected $except = [
+        'webhook/stripe',
+        'midtrans/callback',
+        'phonepe/callback',
+        'cashfree/callback',
+        'paytabs/callback',
+        'paytabs/redirect',
+        'shiprocket_webhook',
+        'test-shiprocket',
+        'razorpay/qr-payment-webhook', // Razorpay QR code payment webhook
+        'razorpay/*', // All Razorpay webhooks
+    ];
+}

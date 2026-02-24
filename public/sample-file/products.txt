@@ -1,0 +1,67 @@
+PRODUCT BULK UPLOAD & BULK UPDATE - INSTRUCTIONS
+================================================
+
+Use the sample CSV file for exact format. First row must be headers. Column order must match the sample.
+
+--- PRODUCT LEVEL FIELDS (one set per product) ---
+
+  ID                  - Leave empty for new product. For Bulk Update, use product ID.
+  Slug                - URL-friendly name (auto from Product Name if empty)
+  Product Name *      - Required
+  Category ID *       - Main category ID (parent). Required.
+  Subcategory ID      - Subcategory ID (child). If provided, product goes in subcategory; else in main category.
+  Indicator           - 0=None, 1=Veg, 2=Non-Veg
+  Manufacturer        - Optional
+  Made in             - Optional
+  Is Returnable? *     - 0=No, 1=Yes
+  Is cancel-able *    - 0=No, 1=Yes
+  Till which status   - received / processed / shipped (if cancel-able is 1)
+  Description *       - Required
+  image *             - Image path (from Media section)
+  Seller_id *         - From Sellers section
+  Is_approved? *      - 0=Not processed, 1=Approved, 2=Not approved
+  Brand_id            - 0 if none
+  return_days         - Return days (0 if not applicable)
+  tax_id              - From Taxes section (0 if none)
+  Fssai No            - 14 digits, optional
+  tag_ids             - Comma-separated tag IDs (e.g. 1,2,3)
+  warranty_id         - Optional
+  accessories_warranty_id - Optional
+  warranty_description - Optional
+  sku                 - Optional
+  hsn_code            - Optional
+  self_life           - Optional
+
+--- VARIANT FIELDS (each product can have 1 or more variants) ---
+
+  Variant 1 columns:  Product Variant ID 1, Type 1, Measurement 1, Price 1, Discounted Price 1, Status 1, Stock 1, Stock Unit ID 1, Title 1, Pack 1, PD Type 1, Color ID 1, Size ID 1, Material ID 1, Pattern ID 1, No of pics 1, Weight in grams 1, Capacity 1, Dimensions 1, Height 1, Mattress Size 1, Flavour 1
+
+  Variant 2 columns:  Product Variant ID 2, Type 2, Measurement 2, Price 2, ... (same pattern)
+
+  Variant 3, 4, etc. - Same pattern with number 3, 4, ...
+
+  Per variant:
+  - Product Variant ID  - Leave empty for new. For Bulk Update, use existing variant ID.
+  - Type *              - "packet" or "loose" (small letters only)
+  - Measurement *       - Numeric value
+  - Price *             - Must be greater than Discounted Price
+  - Discounted Price *  - 0 if no discount
+  - Status *            - 1 or "Available" = in stock, 0 or "Sold Out" = out of stock
+  - Stock *             - Quantity
+  - Stock Unit ID *     - From Units section
+  - Title, Pack, PD Type, Color ID, Size ID, Material ID, Pattern ID - Optional
+  - No of pics, Weight in grams, Capacity, Dimensions, Height, Mattress Size, Flavour - Optional
+
+--- BULK UPLOAD (new products) ---
+  1. Download sample file (products.csv)
+  2. Fill product and variant columns. At least 1 variant required per product.
+  3. Use Type 1, Type 2... for each variant. Leave extra variant columns empty if product has fewer variants.
+  4. Upload CSV
+
+--- BULK UPDATE (existing products) ---
+  1. Click "Download Product Data File" to get CSV with current products
+  2. Edit Product Name, Price, Stock, Status, or any other field as needed
+  3. Do NOT change ID and Product Variant ID columns (needed to identify records)
+  4. Upload modified CSV
+
+* = Required field
